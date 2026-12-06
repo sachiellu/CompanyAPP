@@ -52,6 +52,7 @@ git pull origin main
 dotnet dev-certs https --trust
 
 dotnet restore CompanyAPP.sln
+# 本機 JWT：JwtSettings:Key 只放 user-secrets（setup-local.ps1 會代設），不要寫進 json
 
 cd company-frontend
 npm install

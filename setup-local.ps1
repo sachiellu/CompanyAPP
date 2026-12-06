@@ -33,14 +33,26 @@ if (-not (($major -gt 20) -or ($major -eq 20 -and $minor -ge 19))) {
 Write-Host "`n[1/4] 信任本機 HTTPS 開發憑證..." -ForegroundColor Cyan
 dotnet dev-certs https --trust | Out-Host
 
-Write-Host "`n[2/4] 還原 .NET 套件..." -ForegroundColor Cyan
+Write-Host "`n[2/5] 還原 .NET 套件..." -ForegroundColor Cyan
 dotnet restore "$Root\CompanyAPP.sln"
 
-Write-Host "`n[3/4] 安裝前端套件..." -ForegroundColor Cyan
+Write-Host "`n[3/5] 本機 JWT 金鑰（user-secrets，不進 git）..." -ForegroundColor Cyan
+$csproj = "$Root\CompanyAPP\CompanyAPP.csproj"
+$secrets = & dotnet user-secrets list --project $csproj 2>$null
+if ($secrets -match "JwtSettings:Key") {
+    Write-Host "已有 JwtSettings:Key"
+} else {
+    $bytes = New-Object byte[] 32
+    [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+    $key = [Convert]::ToBase64String($bytes)
+    dotnet user-secrets set "JwtSettings:Key" $key --project $csproj | Out-Host
+}
+
+Write-Host "`n[4/5] 安裝前端套件..." -ForegroundColor Cyan
 Set-Location "$Root\company-frontend"
 npm install
 
-Write-Host "`n[4/4] 完成" -ForegroundColor Green
+Write-Host "`n[5/5] 完成" -ForegroundColor Green
 Set-Location $Root
 
 Write-Host @"
