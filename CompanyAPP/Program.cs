@@ -16,13 +16,10 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ==========================================
-// 0. 定義全域變數 (Key 設定區)
-// ==========================================
-// 請確保這裡的 Key 跟 AuthController 裡的一模一樣
-var jwtKey = builder.Configuration["JwtSettings:Key"]
-             ?? throw new InvalidOperationException(
-                 "JWT Key is missing. Set JwtSettings:Key via user-secrets, env JwtSettings__Key, or Fly secrets — not appsettings.");
+if (builder.Environment.IsDevelopment())
+    JwtSigningKey.ImportFromConfigurationIfMissing(builder.Configuration);
+
+var jwtKey = JwtSigningKey.Required();
 var jwtIssuer = builder.Configuration["JwtSettings:Issuer"];
 // var jwtAudience = builder.Configuration["JwtSettings:Audience"]; // 如果有需要驗證 Audience
 

@@ -28,10 +28,16 @@ public class DashboardAuthTests : IClassFixture<DashboardAuthTests.Factory>
 
     public class Factory : WebApplicationFactory<Program>
     {
+        static Factory()
+        {
+            Environment.SetEnvironmentVariable(
+                "JwtSettings__Key",
+                Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"));
+        }
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Development");
-            builder.UseSetting("JwtSettings:Key", Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"));
             var contentRoot = Path.GetFullPath(
                 Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "CompanyAPP"));
             if (Directory.Exists(contentRoot))

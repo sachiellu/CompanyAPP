@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Hosting;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -20,18 +19,15 @@ namespace CompanyAPP.Controllers.Api
         private readonly UserManager<IdentityUser> _userManager;
         private readonly IConfiguration _configuration;
         private readonly CompanyAppContext _context;
-        private readonly IHostEnvironment _env;
 
         public AuthController(
             UserManager<IdentityUser> userManager,
             IConfiguration configuration,
-            CompanyAppContext context,
-            IHostEnvironment env)
+            CompanyAppContext context)
         {
             _userManager = userManager;
             _configuration = configuration;
             _context = context;
-            _env = env;
         }
 
         // 修正 2: 定義 RegisterDto
@@ -144,9 +140,7 @@ namespace CompanyAPP.Controllers.Api
         private async Task<IActionResult> IssueLoginAsync(IdentityUser user)
         {
             var userRoles = await _userManager.GetRolesAsync(user);
-            var jwtKey = _configuration["JwtSettings:Key"];
-            if (string.IsNullOrWhiteSpace(jwtKey))
-                throw new InvalidOperationException("JWT Key is missing.");
+            var jwtKey = JwtSigningKey.Required();
 
             var authClaims = new List<Claim>
             {
@@ -204,7 +198,7 @@ namespace CompanyAPP.Controllers.Api
         private CookieOptions AccessTokenCookieOptions(DateTimeOffset expires) => new()
         {
             HttpOnly = true,
-            Secure = !_env.IsDevelopment(),
+            Secure = true,
             SameSite = SameSiteMode.Lax,
             Path = "/",
             Expires = expires
