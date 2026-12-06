@@ -11,8 +11,7 @@ export default function Login() {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
-    const persistSession = (data: { token?: string; role?: string; email?: string }, fallbackEmail: string) => {
-        localStorage.setItem('token', data.token || 'cookie-mode');
+    const persistSession = (data: { role?: string; email?: string }, fallbackEmail: string) => {
         localStorage.setItem('userRole', data.role || 'User');
         localStorage.setItem('userEmail', data.email || fallbackEmail);
         navigate('/');

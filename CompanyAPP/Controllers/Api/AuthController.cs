@@ -178,8 +178,18 @@ namespace CompanyAPP.Controllers.Api
             {
                 message = "登入成功",
                 role = userRoles.FirstOrDefault(),
-                token = "cookie-mode",
                 email = user.Email
+            });
+        }
+
+        [HttpGet("me")]
+        [Authorize]
+        public IActionResult Me()
+        {
+            return Ok(new
+            {
+                email = User.FindFirstValue(ClaimTypes.Email),
+                role = User.FindFirstValue(ClaimTypes.Role)
             });
         }
 

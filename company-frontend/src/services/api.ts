@@ -48,21 +48,16 @@ api.interceptors.request.use((config) => {
 // 3. 回應攔截器 (合併功能)
 api.interceptors.response.use(
     (response) => {
-        // A. 成功回傳時，自動將資料轉為小寫開頭
         if (response.data && response.headers['content-type']?.includes('application/json')) {
             response.data = toCamel(response.data);
-
-            
-            console.log("DEBUG: 轉換後的資料物件:", response.data);
         }
         return response;
     },
     (error: AxiosError) => {
-        // B. 錯誤處理
         if (error.response) {
             const status = error.response.status;
-            if (status === 401 && !error.config?.url?.includes('/auth/login')) {
-                alert("登入逾時，請重新登入");
+            const skipRedirect = error.config?.headers?.['X-Skip-Auth-Redirect'];
+            if (status === 401 && !error.config?.url?.includes('/auth/login') && !skipRedirect) {
                 window.location.href = '/login';
             }
             if (status === 403) alert("權限不足");

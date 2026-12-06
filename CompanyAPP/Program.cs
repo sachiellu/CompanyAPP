@@ -69,17 +69,13 @@ builder.Services.AddDbContext<CompanyAppContext>(options =>
     options.UseSqlite(connectionString));
 
 
-// ==========================================
-// 4. CORS 服務 (AllowAll 配合 JWT)
-// ==========================================
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll",
+    options.AddPolicy("Frontend",
         policy =>
         {
             if (builder.Environment.IsDevelopment())
             {
-                // Vite 若 5173 被占用會改用 5174、5175…
                 policy.SetIsOriginAllowed(origin =>
                 {
                     if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri)) return false;
@@ -92,7 +88,6 @@ builder.Services.AddCors(options =>
             {
                 policy.WithOrigins(
                     "https://companyapp-luyu.fly.dev",
-                    "https://companyapp-foyu.fly.dev",
                     "https://companyapp-qa.fly.dev");
             }
 
@@ -288,7 +283,7 @@ app.UseStaticFiles();
 app.UseRouting();
 
 // 關鍵修改：啟用 CORS 和 Authentication (順序不能錯)
-app.UseCors("AllowAll"); // 先開門
+app.UseCors("Frontend");
 app.UseAuthentication(); // 再驗身分 (JWT 生效處)
 app.UseAuthorization();  // 最後授權
 

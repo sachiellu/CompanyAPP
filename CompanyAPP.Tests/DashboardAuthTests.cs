@@ -18,6 +18,14 @@ public class DashboardAuthTests : IClassFixture<DashboardAuthTests.Factory>
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    [Fact]
+    public async Task AuthMe_WithoutLogin_ShouldReturn401()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync("/api/auth/me");
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
     public class Factory : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)

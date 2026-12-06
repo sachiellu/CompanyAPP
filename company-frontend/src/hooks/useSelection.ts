@@ -19,8 +19,6 @@ export function useSelection<T extends { id: number }>(items: T[]) {
         const isCtrlOrCmd = e?.ctrlKey || e?.metaKey || (nativeEvent as MouseEvent)?.ctrlKey || (nativeEvent as MouseEvent)?.metaKey;
         const isShift = e?.shiftKey || (nativeEvent as MouseEvent)?.shiftKey;
 
-        console.log("🖱️ 判定結果:", { id, isCtrlOrCmd, isShift });
-
         setSelectedIds(prevSelected => {
             // 1. Shift 連選
             if (isShift && lastCheckedId !== null) {

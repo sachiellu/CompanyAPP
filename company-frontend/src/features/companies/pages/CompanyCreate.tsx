@@ -29,7 +29,6 @@ export default function CompanyCreate() {
         return () => {
             if (previewUrl) {
                 URL.revokeObjectURL(previewUrl);
-                console.log("清理了預覽圖記憶體");
             }
         };
     }, [previewUrl]); // 當 previewUrl 改變時，會先執行上一次的清理

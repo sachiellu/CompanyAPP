@@ -43,7 +43,6 @@ export default function CompanyList() {
         setLoading(true);
         try {
             const res = await companyApi.getCompanies(s);
-            console.log("API 原始回傳：", res.data[0]);
             setCompanies(res.data || []); 
         } catch (err) {
             console.error("載入失敗:", err);

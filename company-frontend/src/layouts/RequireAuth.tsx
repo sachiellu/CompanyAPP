@@ -1,15 +1,24 @@
-﻿// src/layouts/RequireAuth.tsx
+﻿import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { api } from '../services/api';
 
 export default function RequireAuth() {
-    const token = localStorage.getItem('token'); // 確保這裡的 Key 叫 'token'
     const location = useLocation();
+    const [ok, setOk] = useState<boolean | null>(null);
 
-    // 除錯用：打開瀏覽器 F12 看看有沒有印出 "Token found"
-    console.log("Checking Auth, Token:", token);
+    useEffect(() => {
+        let cancelled = false;
+        api.get('/auth/me', { headers: { 'X-Skip-Auth-Redirect': '1' } })
+            .then(() => { if (!cancelled) setOk(true); })
+            .catch(() => { if (!cancelled) setOk(false); });
+        return () => { cancelled = true; };
+    }, []);
 
-    if (!token) {
-        // 如果沒 Token，踢回登入頁，並記住原本想去的地方 (from)
+    if (ok === null) {
+        return <div className="p-4 text-muted small">確認登入狀態…</div>;
+    }
+
+    if (!ok) {
         return <Navigate to="/login" state={{ from: location }} replace />;
     }
 

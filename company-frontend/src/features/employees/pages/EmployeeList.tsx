@@ -109,7 +109,6 @@ export default function EmployeeList() {
         setIsInviting(id);
         
         try {
-                console.log("目前的 employeeApi 裡面有什麼：", employeeApi);
                 await employeeApi.sendInvite(id);
                 alert("邀請信已成功發送！");
                 fetchData(searchTerm);
