@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+namespace CompanyAPP.Controllers.Api;
+
 [Route("api/audit-logs")]
 [ApiController]
-[Authorize(Roles = "Admin")] // 只有管理員能看
+[Authorize(Roles = "Admin")]
 public class AuditLogsController : ControllerBase
 {
     private readonly CompanyAppContext _context;
